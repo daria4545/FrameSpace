@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Новая заявка — FrameSpace</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">Frame<span>Space</span></a>
+    <nav id="top-nav"></nav>
+  </header>
+
+  <main class="container">
+    <div class="form-box">
+      <h1>Оформить бронирование</h1>
+      <div id="form-error" class="alert alert-error" style="display:none;"></div>
+      <form id="booking-form">
+        <div class="form-group">
+          <label for="hall">Съёмочная локация</label>
+          <select id="hall" required>
+            <option value="">— выберите зал —</option>
+            <option value="Зал «Белый куб»">Зал «Белый куб» (2 700 ₽/ч)</option>
+            <option value="Зал «Киберпанк»">Зал «Киберпанк» (3 200 ₽/ч)</option>
+            <option value="Зал «Лофт Арт»">Зал «Лофт Арт» (2 400 ₽/ч)</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="datetime">Дата и время начала</label>
+          <input type="datetime-local" id="datetime" required>
+        </div>
+
+        <div class="form-group">
+          <label for="options">Дополнительное оборудование (Ctrl / Cmd для выбора нескольких)</label>
+          <select id="options" multiple size="3">
+            <option value="Базовый студийный свет" selected>Базовый студийный свет</option>
+            <option value="Цветные RGB-панели">Цветные RGB-панели</option>
+            <option value="Генератор дыма">Генератор дыма</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Способ оплаты</label>
+          <label class="radio-row"><input type="radio" name="payment" value="Очно" checked> Очно при посещении студии</label>
+          <label class="radio-row"><input type="radio" name="payment" value="СБП"> Перевод по СБП</label>
+        </div>
+
+        <button type="submit" class="btn" style="width:100%;">Отправить заявку</button>
+      </form>
+    </div>
+  </main>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    const user = requireAuth();
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('hall')) document.getElementById('hall').value = params.get('hall');
+
+    document.getElementById('booking-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const hall = document.getElementById('hall').value;
+      const datetime = document.getElementById('datetime').value;
+      const options = Array.from(document.getElementById('options').selectedOptions).map(o => o.value);
+      const payment = document.querySelector('input[name="payment"]:checked').value;
+
+      const orders = getOrders();
+      orders.push({
+        id: Date.now(),
+        userLogin: user.login,
+        userName: user.name,
+        userPhone: user.phone,
+        hall,
+        datetime,
+        options,
+        payment,
+        status: 'Новая',
+        review: null
+      });
+      saveOrders(orders);
+      window.location.href = 'cabinet.html';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FrameSpace — Аренда съёмочных локаций</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">Frame<span>Space</span></a>
+    <nav id="top-nav"></nav>
+  </header>
+
+  <main class="container">
+    <section class="hero">
+      <h1>Креативное пространство для фото и видео</h1>
+      <p>Три атмосферных зала с профессиональным студийным светом, бесшовной циклорамой и гибким онлайн-бронированием.</p>
+      <a href="booking.html" class="btn">Забронировать время</a>
+    </section>
+
+    <h2 id="halls">Съёмочные залы студии</h2>
+    <div class="halls-grid">
+      <article class="hall-card">
+        <img src="images/hall-white.jpg" alt="Зал Белый куб">
+        <div class="hall-body">
+          <div>
+            <h3>Зал «Белый куб»</h3>
+            <p class="hall-price">2 700 ₽ / час</p>
+            <p>Большая угловая циклорама и естественный свет для каталогов, брендов одежды и портретов.</p>
+          </div>
+          <a href="booking.html?hall=Зал «Белый куб»" class="btn" style="margin-top: 16px;">Выбрать зал</a>
+        </div>
+      </article>
+
+      <article class="hall-card">
+        <img src="images/hall-neon.jpg" alt="Зал Киберпанк">
+        <div class="hall-body">
+          <div>
+            <h3>Зал «Киберпанк»</h3>
+            <p class="hall-price">3 200 ₽ / час</p>
+            <p>Полное затемнение, настраиваемые RGB-панели, неоновые акценты и дым-машина для клипов и Reels.</p>
+          </div>
+          <a href="booking.html?hall=Зал «Киберпанк»" class="btn" style="margin-top: 16px;">Выбрать зал</a>
+        </div>
+      </article>
+
+      <article class="hall-card">
+        <img src="images/hall-loft.jpg" alt="Зал Лофт Арт">
+        <div class="hall-body">
+          <div>
+            <h3>Зал «Лофт Арт»</h3>
+            <p class="hall-price">2 400 ₽ / час</p>
+            <p>Текстурные стены, дизайнерская мебель и мягкие световые схемы для уютных лавстори и интервью.</p>
+          </div>
+          <a href="booking.html?hall=Зал «Лофт Арт»" class="btn" style="margin-top: 16px;">Выбрать зал</a>
+        </div>
+      </article>
+    </div>
+
+    <section id="advantages" class="features">
+      <div class="feature-box">
+        <h3>🎬 Студийный свет включён</h3>
+        <p>Импульсные моноблоки, постоянные LED-источники, софтбоксы и синхронизаторы уже ждут вас в зале.</p>
+      </div>
+      <div class="feature-box">
+        <h3>⚡ Бронь за 2 минуты</h3>
+        <p>Выбирайте нужную дату, дополнительные опции и оформляйте заявку без звонков администратору.</p>
+      </div>
+      <div class="feature-box">
+        <h3>💳 Удобный способ оплаты</h3>
+        <p>Переводом по СБП или очно на ресепшене студии непосредственно перед началом съёмки.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>© FrameSpace Studio, 2026. Работаем ежедневно с 09:00 до 22:00.</p>
+    <p style="margin-top: 8px;"><a href="privacy.html">Политика обработки ПДн</a> · <a href="conset.html">Согласие на обработку ПДн</a></p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/common.js"></script>
+</body>
+</html>

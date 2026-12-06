@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Регистрация — FrameSpace</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">Frame<span>Space</span></a>
+    <nav id="main-nav">
+      <a href="index.html">На главную</a>
+      <a href="login.html">Вход</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="form-box">
+      <h1 style="margin-bottom: 8px; font-size: 1.8rem;">Регистрация клиента</h1>
+      <p style="color: var(--text-muted); margin-bottom: 24px;">Создайте аккаунт для быстрой брони съёмочных залов</p>
+
+      <form id="register-form">
+        <div class="form-group">
+          <label for="reg-login">Логин (латиница и цифры, от 6 символов)</label>
+          <input type="text" id="reg-login" pattern="[A-Za-z0-9]{6,}" placeholder="studio_guest" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-pass">Пароль (не менее 8 символов)</label>
+          <input type="password" id="reg-pass" minlength="8" placeholder="Придумайте надёжный пароль" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-name">Фамилия и имя</label>
+          <input type="text" id="reg-name" placeholder="Иванов Алексей" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-phone">Контактный телефон</label>
+          <input type="tel" id="reg-phone" placeholder="+7 (999) 123-45-67" required>
+        </div>
+        <div class="form-group">
+          <label for="reg-email">Электронная почта</label>
+          <input type="email" id="reg-email" placeholder="alexey@example.ru" required>
+        </div>
+
+        <div class="form-group" style="display: flex; align-items: flex-start; gap: 10px;">
+          <input type="checkbox" id="reg-consent" style="width: auto; margin-top: 4px;" required>
+          <label for="reg-consent" style="margin: 0; font-size: 0.85rem; line-height: 1.4;">
+            Я подтверждаю <a href="conset.html" style="color: var(--accent);">согласие на обработку персональных данных</a> и принимаю <a href="privacy.html" style="color: var(--accent);">политику конфиденциальности</a>.
+          </label>
+        </div>
+
+        <div id="reg-error" style="color: #ef4444; margin-bottom: 14px; font-size: 0.9rem; display: none;"></div>
+        <button type="submit" class="btn" style="width: 100%;">Зарегистрироваться</button>
+      </form>
+
+      <p style="margin-top: 20px; text-align: center; color: var(--text-muted); font-size: 0.92rem;">
+        Уже есть аккаунт? <a href="login.html" style="color: var(--accent); text-decoration: none;">Войти</a>
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <p>© FrameSpace Studio, 2026. Ежедневно с 09:00 до 23:00.</p>
+    <p style="margin-top: 8px;"><a href="privacy.html">Политика конфиденциальности</a> · <a href="conset.html">Согласие на обработку данных</a></p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.getElementById('register-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const userData = {
+        login: document.getElementById('reg-login').value.trim(),
+        password: document.getElementById('reg-pass').value,
+        name: document.getElementById('reg-name').value.trim(),
+        phone: document.getElementById('reg-phone').value.trim(),
+        email: document.getElementById('reg-email').value.trim()
+      };
+      const errBox = document.getElementById('reg-error');
+
+      const res = await registerUser(userData);
+      if (res.ok) {
+        window.location.href = 'cabinet.html';
+      } else {
+        errBox.textContent = res.error;
+        errBox.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

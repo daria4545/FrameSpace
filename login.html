@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Авторизация — FrameSpace</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">Frame<span>Space</span></a>
+    <nav id="main-nav">
+      <a href="index.html">На главную</a>
+      <a href="register.html">Регистрация</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <div class="form-box">
+      <h1 style="margin-bottom: 8px; font-size: 1.8rem;">Вход в личный кабинет</h1>
+      <p style="color: var(--text-muted); margin-bottom: 24px;">Авторизуйтесь для управления бронированиями</p>
+
+      <form id="login-form">
+        <div class="form-group">
+          <label for="login-input">Логин</label>
+          <input type="text" id="login-input" placeholder="Введите ваш логин" required>
+        </div>
+        <div class="form-group">
+          <label for="password-input">Пароль</label>
+          <input type="password" id="password-input" placeholder="••••••••" required>
+        </div>
+        <div id="login-error" style="color: #ef4444; margin-bottom: 14px; font-size: 0.9rem; display: none;"></div>
+        <button type="submit" class="btn" style="width: 100%;">Войти в систему</button>
+      </form>
+
+      <p style="margin-top: 20px; text-align: center; color: var(--text-muted); font-size: 0.92rem;">
+        Нет аккаунта? <a href="register.html" style="color: var(--accent); text-decoration: none;">Создать профиль</a>
+      </p>
+    </div>
+  </main>
+
+  <footer>
+    <p>© FrameSpace Studio, 2026. Ежедневно с 09:00 до 23:00.</p>
+    <p style="margin-top: 8px;"><a href="privacy.html">Политика конфиденциальности</a> · <a href="conset.html">Согласие на обработку данных</a></p>
+  </footer>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    document.getElementById('login-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const login = document.getElementById('login-input').value.trim();
+      const pass = document.getElementById('password-input').value;
+      const errBox = document.getElementById('login-error');
+
+      const res = await loginUser(login, pass);
+      if (res.ok) {
+        window.location.href = res.user.role === 'admin' ? 'admin.html' : 'cabinet.html';
+      } else {
+        errBox.textContent = res.error;
+        errBox.style.display = 'block';
+      }
+    });
+  </script>
+</body>
+</html>

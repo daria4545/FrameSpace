@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Админ-панель — FrameSpace</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">Frame<span>Space</span> · Admin</a>
+    <nav id="top-nav"></nav>
+  </header>
+
+  <main class="container">
+    <h1>Панель управления студией</h1>
+    <div class="stats-row" id="stats-row"></div>
+
+    <div class="filters-bar">
+      <select id="filter-status" onchange="renderAdminOrders()">
+        <option value="">Все статусы</option>
+        <option value="Новая">Новая</option>
+        <option value="Съемка назначена">Съемка назначена</option>
+        <option value="Завершено">Завершено</option>
+        <option value="Отменено">Отменено</option>
+      </select>
+      <select id="filter-hall" onchange="renderAdminOrders()">
+        <option value="">Все залы</option>
+        <option value="Зал «Белый куб»">Зал «Белый куб»</option>
+        <option value="Зал «Киберпанк»">Зал «Киберпанк»</option>
+        <option value="Зал «Лофт Арт»">Зал «Лофт Арт»</option>
+      </select>
+    </div>
+
+    <div id="admin-orders"></div>
+  </main>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    const current = requireAuth();
+    if (current.role !== 'admin') window.location.href = 'cabinet.html';
+
+    function renderAdminOrders() {
+      const orders = getOrders();
+      const statusF = document.getElementById('filter-status').value;
+      const hallF = document.getElementById('filter-hall').value;
+
+      const today = new Date().toISOString().slice(0, 10);
+      const total = orders.length;
+      const news = orders.filter(o => o.status === 'Новая').length;
+      const todayCount = orders.filter(o => o.datetime.startsWith(today)).length;
+      const sbpPercent = total ? Math.round((orders.filter(o => o.payment === 'СБП').length / total) * 100) : 0;
+
+      document.getElementById('stats-row').innerHTML = `
+        <div class="stat-card"><h2>${total}</h2><p>Всего заявок</p></div>
+        <div class="stat-card"><h2>${news}</h2><p>Новых</p></div>
+        <div class="stat-card"><h2>${todayCount}</h2><p>Съёмок сегодня</p></div>
+        <div class="stat-card"><h2>${sbpPercent}%</h2><p>Оплачено (СБП)</p></div>
+      `;
+
+      const filtered = orders.filter(o => (!statusF || o.status === statusF) && (!hallF || o.hall === hallF)).reverse();
+      const container = document.getElementById('admin-orders');
+      if (!filtered.length) {
+        container.innerHTML = '<p style="color:var(--text-muted);">Заявок по выбранным фильтрам нет.</p>';
+        return;
+      }
+
+      container.innerHTML = filtered.map(o => `
+        <div class="order-card">
+          <div>
+            <h3>${o.hall} — ${o.userName}</h3>
+            <p style="color:var(--text-muted);">Тел: ${o.userPhone} · Дата: ${o.datetime.replace('T', ' ')} · Оплата: ${o.payment}</p>
+            <p style="font-size:0.9rem;">Опции: ${o.options.length ? o.options.join(', ') : 'нет'}</p>
+            ${o.review ? `<p style="color:var(--accent); margin-top:4px;">Отзыв (${o.review.rating}/5): ${o.review.comment}</p>` : ''}
+          </div>
+          <div>
+            <select onchange="updateStatus(${o.id}, this.value)">
+              ${['Новая', 'Съемка назначена', 'Завершено', 'Отменено'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function updateStatus(id, newStatus) {
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx !== -1) {
+        orders[idx].status = newStatus;
+        saveOrders(orders);
+        renderAdminOrders();
+      }
+    }
+
+    renderAdminOrders();
+  </script>
+</body>
+</html>

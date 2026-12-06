@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Личный кабинет — FrameSpace</title>
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header>
+    <a href="index.html" class="brand">Frame<span>Space</span></a>
+    <nav id="top-nav"></nav>
+  </header>
+
+  <main class="container">
+    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
+      <h1 id="welcome-title">Мои бронирования</h1>
+      <a href="booking.html" class="btn">+ Новая заявка</a>
+    </div>
+
+    <div id="user-orders"></div>
+  </main>
+
+  <div id="review-modal" class="modal">
+    <div class="form-box" style="width:92%; max-width:440px;">
+      <h2>Оценить съёмку</h2>
+      <form id="review-form" style="margin-top:16px;">
+        <input type="hidden" id="review-order-id">
+        <div class="form-group">
+          <label for="rating">Оценка студии</label>
+          <select id="rating">
+            <option value="5">5 — отлично</option>
+            <option value="4">4 — хорошо</option>
+            <option value="3">3 — нормально</option>
+            <option value="2">2 — плохо</option>
+            <option value="1">1 — ужасно</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="comment">Ваш комментарий</label>
+          <textarea id="comment" rows="3" placeholder="Поделитесь впечатлениями о зале и свете..." required></textarea>
+        </div>
+        <div style="display:flex; gap:10px; justify-content:flex-end;">
+          <button type="button" class="btn btn-outline" onclick="closeReviewModal()">Отмена</button>
+          <button type="submit" class="btn">Отправить</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="js/db.js"></script>
+  <script src="js/auth.js"></script>
+  <script src="js/common.js"></script>
+  <script>
+    const user = requireAuth();
+    document.getElementById('welcome-title').textContent = `Кабинет: ${user.name}`;
+
+    function renderMyOrders() {
+      const list = document.getElementById('user-orders');
+      const myOrders = getOrders().filter(o => o.userLogin === user.login).reverse();
+      if (!myOrders.length) {
+        list.innerHTML = '<p style="color:var(--text-muted);">У вас пока нет оформленных заявок.</p>';
+        return;
+      }
+      list.innerHTML = myOrders.map(o => `
+        <div class="order-card">
+          <div>
+            <h3>${o.hall}</h3>
+            <p style="color:var(--text-muted);">Дата: ${o.datetime.replace('T', ' ')} · Оплата: ${o.payment}</p>
+            <p style="font-size:0.9rem; margin-top:4px;">Опции: ${o.options.length ? o.options.join(', ') : 'без доп. опций'}</p>
+            ${o.review ? `<p style="color:var(--accent); margin-top:6px;">Ваш отзыв (${o.review.rating}/5): ${o.review.comment}</p>` : ''}
+          </div>
+          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
+            <span class="badge">${o.status}</span>
+            ${o.status === 'Завершено' && !o.review ? `<button class="btn btn-sm" onclick="openReviewModal(${o.id})">Оставить отзыв</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function openReviewModal(id) {
+      document.getElementById('review-order-id').value = id;
+      document.getElementById('review-modal').classList.add('open');
+    }
+    function closeReviewModal() {
+      document.getElementById('review-modal').classList.remove('open');
+    }
+
+    document.getElementById('review-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = Number(document.getElementById('review-order-id').value);
+      const orders = getOrders();
+      const idx = orders.findIndex(o => o.id === id);
+      if (idx !== -1) {
+        orders[idx].review = {
+          rating: document.getElementById('rating').value,
+          comment: document.getElementById('comment').value
+        };
+        saveOrders(orders);
+      }
+      closeReviewModal();
+      renderMyOrders();
+    });
+
+    renderMyOrders();
+  </script>
+</body>
+</html>
