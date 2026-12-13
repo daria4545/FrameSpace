@@ -4,105 +4,331 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Личный кабинет — FrameSpace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
 </head>
 <body>
-  <header>
+  <header class="site-header">
     <a href="index.html" class="brand">Frame<span>Space</span></a>
-    <nav id="top-nav"></nav>
+    <nav class="site-nav" id="mainNav"></nav>
   </header>
 
-  <main class="container">
-    <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:12px; margin-bottom:24px;">
-      <h1 id="welcome-title">Мои бронирования</h1>
-      <a href="booking.html" class="btn">+ Новая заявка</a>
+  <main class="main-container">
+    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-2">
+      <div>
+        <h1 class="h3 fw-bold mb-1">Личный кабинет клиента</h1>
+        <p class="text-muted mb-0" id="userSubtitle">Загрузка профиля...</p>
+      </div>
+      <a href="booking.html" class="btn-accent">+ Новое бронирование</a>
     </div>
 
-    <div id="user-orders"></div>
+    <ul class="nav nav-pills mb-4 gap-2" id="cabinetTabs" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#tab-bookings" type="button">Мои бронирования</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-reviews" type="button">Мои отзывы</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#tab-profile" type="button">Профиль и безопасность</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- Вкладка 1: Бронирования -->
+      <div class="tab-pane fade show active" id="tab-bookings">
+        <div id="cabinetAlert" class="alert d-none"></div>
+        <div id="bookingsList" class="row g-3"></div>
+      </div>
+
+      <!-- Вкладка 2: Мои отзывы -->
+      <div class="tab-pane fade" id="tab-reviews">
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="fs-card">
+              <h2 class="h5 fw-bold mb-3" id="reviewFormTitle">Оставить отзыв о студии</h2>
+              <form id="reviewForm">
+                <input type="hidden" id="editReviewId" value="0">
+                <div class="mb-3">
+                  <label class="form-label">Съёмочный зал</label>
+                  <select class="form-select" id="reviewHallSelect" required></select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Оценка (1–5)</label>
+                  <select class="form-select" id="reviewRatingSelect">
+                    <option value="5">★★★★★ (5 — Отлично)</option>
+                    <option value="4">★★★★☆ (4 — Хорошо)</option>
+                    <option value="3">★★★☆☆ (3 — Нормально)</option>
+                    <option value="2">★★☆☆☆ (2 — Плохо)</option>
+                    <option value="1">★☆☆☆☆ (1 — Ужасно)</option>
+                  </select>
+                </div>
+                <div class="mb-3">
+                  <label class="form-label">Текст отзыва</label>
+                  <textarea class="form-control" id="reviewCommentInput" rows="3" required placeholder="Поделитесь впечатлениями о зале и оборудовании..."></textarea>
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn-accent flex-fill">Сохранить отзыв</button>
+                  <button type="button" class="btn-outline-accent d-none" id="cancelEditReviewBtn">Отмена</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div id="myReviewsList" class="d-flex flex-column gap-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Вкладка 3: Профиль -->
+      <div class="tab-pane fade" id="tab-profile">
+        <div class="fs-card" style="max-width: 560px;">
+          <h2 class="h5 fw-bold mb-3">Редактирование контактных данных и пароля</h2>
+          <div id="profileAlert" class="alert d-none"></div>
+          <form id="profileForm">
+            <div class="mb-3">
+              <label class="form-label">Фамилия и имя</label>
+              <input type="text" class="form-control" id="profName" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Контактный телефон</label>
+              <input type="tel" class="form-control" id="profPhone" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Электронная почта</label>
+              <input type="email" class="form-control" id="profEmail" required>
+            </div>
+            <div class="mb-3">
+              <label class="form-label">Новый пароль (оставьте пустым, если не меняете, минимум 8 символов)</label>
+              <input type="password" class="form-control" id="profNewPass" placeholder="••••••••">
+            </div>
+            <button type="submit" class="btn-accent">Сохранить изменения</button>
+          </form>
+        </div>
+      </div>
+    </div>
   </main>
 
-  <div id="review-modal" class="modal">
-    <div class="form-box" style="width:92%; max-width:440px;">
-      <h2>Оценить съёмку</h2>
-      <form id="review-form" style="margin-top:16px;">
-        <input type="hidden" id="review-order-id">
-        <div class="form-group">
-          <label for="rating">Оценка студии</label>
-          <select id="rating">
-            <option value="5">5 — отлично</option>
-            <option value="4">4 — хорошо</option>
-            <option value="3">3 — нормально</option>
-            <option value="2">2 — плохо</option>
-            <option value="1">1 — ужасно</option>
-          </select>
+  <!-- Модальное окно переноса времени -->
+  <div class="modal fade" id="rescheduleModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold">Перенос времени съёмки</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
         </div>
-        <div class="form-group">
-          <label for="comment">Ваш комментарий</label>
-          <textarea id="comment" rows="3" placeholder="Поделитесь впечатлениями о зале и свете..." required></textarea>
+        <div class="modal-body">
+          <p class="small text-muted">Перенос доступен не позднее чем за 24 часа до начала забронированной съёмки.</p>
+          <input type="hidden" id="rescheduleBookingId">
+          <div class="mb-3">
+            <label class="form-label">Новая дата</label>
+            <input type="date" class="form-control" id="rescheduleDate">
+          </div>
+          <div class="mb-3">
+            <label class="form-label">Новое время начала</label>
+            <select class="form-select" id="rescheduleHour"></select>
+          </div>
         </div>
-        <div style="display:flex; gap:10px; justify-content:flex-end;">
-          <button type="button" class="btn btn-outline" onclick="closeReviewModal()">Отмена</button>
-          <button type="submit" class="btn">Отправить</button>
+        <div class="modal-footer">
+          <button type="button" class="btn-outline-accent" data-bs-dismiss="modal">Отмена</button>
+          <button type="button" class="btn-accent" id="confirmRescheduleBtn">Подтвердить перенос</button>
         </div>
-      </form>
+      </div>
     </div>
   </div>
 
-  <script src="js/db.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/common.js"></script>
-  <script>
-    const user = requireAuth();
-    document.getElementById('welcome-title').textContent = `Кабинет: ${user.name}`;
+  <footer class="site-footer">
+    © FrameSpace Studio, 2026. Работаем ежедневно с 09:00 до 22:00.
+  </footer>
 
-    function renderMyOrders() {
-      const list = document.getElementById('user-orders');
-      const myOrders = getOrders().filter(o => o.userLogin === user.login).reverse();
-      if (!myOrders.length) {
-        list.innerHTML = '<p style="color:var(--text-muted);">У вас пока нет оформленных заявок.</p>';
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
+  <script>
+    let rescheduleModalInstance = null;
+
+    function showCabinetAlert(msg, type = 'success') {
+      const box = document.getElementById('cabinetAlert');
+      box.className = `alert alert-${type}`;
+      box.textContent = msg;
+      box.classList.remove('d-none');
+      setTimeout(() => box.classList.add('d-none'), 4000);
+    }
+
+    async function loadCabinetData() {
+      const data = await apiGet('my_cabinet');
+      if (!data.ok) {
+        window.location.href = 'login.html';
         return;
       }
-      list.innerHTML = myOrders.map(o => `
-        <div class="order-card">
-          <div>
-            <h3>${o.hall}</h3>
-            <p style="color:var(--text-muted);">Дата: ${o.datetime.replace('T', ' ')} · Оплата: ${o.payment}</p>
-            <p style="font-size:0.9rem; margin-top:4px;">Опции: ${o.options.length ? o.options.join(', ') : 'без доп. опций'}</p>
-            ${o.review ? `<p style="color:var(--accent); margin-top:6px;">Ваш отзыв (${o.review.rating}/5): ${o.review.comment}</p>` : ''}
-          </div>
-          <div style="display:flex; flex-direction:column; align-items:flex-end; gap:8px;">
-            <span class="badge">${o.status}</span>
-            ${o.status === 'Завершено' && !o.review ? `<button class="btn btn-sm" onclick="openReviewModal(${o.id})">Оставить отзыв</button>` : ''}
-          </div>
-        </div>
-      `).join('');
-    }
 
-    function openReviewModal(id) {
-      document.getElementById('review-order-id').value = id;
-      document.getElementById('review-modal').classList.add('open');
-    }
-    function closeReviewModal() {
-      document.getElementById('review-modal').classList.remove('open');
-    }
+      const u = data.user;
+      document.getElementById('userSubtitle').textContent = `${u.full_name} · ${u.email} · ${u.phone}`;
+      document.getElementById('profName').value = u.full_name;
+      document.getElementById('profPhone').value = u.phone;
+      document.getElementById('profEmail').value = u.email;
 
-    document.getElementById('review-form').addEventListener('submit', (e) => {
-      e.preventDefault();
-      const id = Number(document.getElementById('review-order-id').value);
-      const orders = getOrders();
-      const idx = orders.findIndex(o => o.id === id);
-      if (idx !== -1) {
-        orders[idx].review = {
-          rating: document.getElementById('rating').value,
-          comment: document.getElementById('comment').value
-        };
-        saveOrders(orders);
+      // Бронирования
+      const bList = document.getElementById('bookingsList');
+      if (!data.bookings.length) {
+        bList.innerHTML = '<div class="col-12"><div class="fs-card text-center text-muted">У вас пока нет оформленных бронирований.</div></div>';
+      } else {
+        bList.innerHTML = data.bookings.map(b => {
+          const startTs = new Date(`${b.booking_date}T${String(b.start_hour).padStart(2, '0')}:00:00`).getTime();
+          const moreThan24h = (startTs - Date.now()) >= 86400000;
+          const canCancel = (b.status === 'Новая' && moreThan24h);
+          const canReschedule = (['Новая', 'Съемка назначена'].includes(b.status) && moreThan24h);
+
+          const srvs = (b.services || []).map(s => escapeHtml(s.title)).join(', ') || 'Без доп. опций';
+          let badgeClass = 'bg-secondary';
+          if (b.status === 'Новая') badgeClass = 'bg-warning text-dark';
+          if (b.status === 'Съемка назначена') badgeClass = 'bg-success';
+          if (b.status === 'Отменено') badgeClass = 'bg-danger';
+
+          return `
+            <div class="col-12">
+              <div class="fs-card d-flex justify-content-between align-items-center flex-wrap gap-3">
+                <div>
+                  <div class="d-flex align-items-center gap-2 mb-1">
+                    <span class="badge ${badgeClass}">${escapeHtml(b.status)}</span>
+                    <strong>Заявка #${b.id} · ${escapeHtml(b.hall_title)}</strong>
+                  </div>
+                  <div class="text-light small">📅 ${escapeHtml(b.booking_date)} · ⏰ ${String(b.start_hour).padStart(2, '0')}:00 – ${String(b.end_hour).padStart(2, '0')}:00 (${b.duration_hours} ч.)</div>
+                  <div class="text-muted small">Опции: ${srvs} · Оплата: ${escapeHtml(b.payment_method || 'Очно')} (${escapeHtml(b.payment_status || 'Ожидает')})</div>
+                </div>
+                <div class="text-end">
+                  <div class="fs-5 fw-bold text-warning mb-2">${formatMoney(b.total_price)}</div>
+                  <div class="d-flex gap-2 justify-content-end flex-wrap">
+                    ${canReschedule ? `<button class="btn btn-sm btn-outline-warning" onclick="openReschedule(${b.id}, '${b.booking_date}', ${b.start_hour})">Перенести</button>` : ''}
+                    ${canCancel ? `<button class="btn btn-sm btn-outline-danger" onclick="cancelBooking(${b.id})">Отменить</button>` : ''}
+                  </div>
+                </div>
+              </div>
+            </div>
+          `;
+        }).join('');
       }
-      closeReviewModal();
-      renderMyOrders();
-    });
 
-    renderMyOrders();
+      // Отзывы
+      const rList = document.getElementById('myReviewsList');
+      if (!data.reviews.length) {
+        rList.innerHTML = '<div class="fs-card text-muted">Вы ещё не оставляли отзывов.</div>';
+      } else {
+        rList.innerHTML = data.reviews.map(r => `
+          <div class="fs-card">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <strong>${escapeHtml(r.hall_title)} <span class="stars ms-1">${'★'.repeat(Number(r.rating))}</span></strong>
+              <span class="badge ${Number(r.is_approved) ? 'bg-success' : 'bg-secondary'}">${Number(r.is_approved) ? 'Опубликован' : 'На модерации'}</span>
+            </div>
+            <p class="text-muted small mb-2">${escapeHtml(r.comment)}</p>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm btn-outline-warning" onclick='editReview(${JSON.stringify(r)})'>Редактировать</button>
+              <button class="btn btn-sm btn-outline-danger" onclick="deleteReview(${r.id})">Удалить</button>
+            </div>
+          </div>
+        `).join('');
+      }
+    }
+
+    async function cancelBooking(id) {
+      if (!confirm('Вы уверены, что хотите отменить бронирование #' + id + '?')) return;
+      const res = await apiPost('cancel_booking', { booking_id: id });
+      showCabinetAlert(res.message, res.ok ? 'success' : 'danger');
+      if (res.ok) loadCabinetData();
+    }
+
+    function openReschedule(id, currentDate, currentHour) {
+      document.getElementById('rescheduleBookingId').value = id;
+      const dInput = document.getElementById('rescheduleDate');
+      dInput.min = new Date().toISOString().split('T')[0];
+      dInput.value = currentDate;
+      document.getElementById('rescheduleHour').value = currentHour;
+      rescheduleModalInstance.show();
+    }
+
+    function editReview(r) {
+      document.getElementById('editReviewId').value = r.id;
+      document.getElementById('reviewHallSelect').value = r.hall_id;
+      document.getElementById('reviewRatingSelect').value = r.rating;
+      document.getElementById('reviewCommentInput').value = r.comment;
+      document.getElementById('reviewFormTitle').textContent = 'Редактирование отзыва #' + r.id;
+      document.getElementById('cancelEditReviewBtn').classList.remove('d-none');
+    }
+
+    async function deleteReview(id) {
+      if (!confirm('Удалить этот отзыв?')) return;
+      const res = await apiPost('delete_review', { id });
+      if (res.ok) loadCabinetData();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await renderHeader('cabinet');
+      if (!user) {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      rescheduleModalInstance = new bootstrap.Modal(document.getElementById('rescheduleModal'));
+      const rHourSel = document.getElementById('rescheduleHour');
+      for (let h = 9; h <= 21; h++) {
+        rHourSel.innerHTML += `<option value="${h}">${String(h).padStart(2, '0')}:00</option>`;
+      }
+
+      const pub = await apiGet('public_data');
+      const rHallSel = document.getElementById('reviewHallSelect');
+      (pub.halls || []).forEach(h => {
+        rHallSel.innerHTML += `<option value="${h.id}">${escapeHtml(h.title)}</option>`;
+      });
+
+      await loadCabinetData();
+
+      document.getElementById('confirmRescheduleBtn').addEventListener('click', async () => {
+        const res = await apiPost('reschedule_booking', {
+          booking_id: Number(document.getElementById('rescheduleBookingId').value),
+          new_date: document.getElementById('rescheduleDate').value,
+          new_start_hour: Number(document.getElementById('rescheduleHour').value)
+        });
+        rescheduleModalInstance.hide();
+        showCabinetAlert(res.message, res.ok ? 'success' : 'danger');
+        if (res.ok) loadCabinetData();
+      });
+
+      document.getElementById('reviewForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await apiPost('save_review', {
+          id: Number(document.getElementById('editReviewId').value),
+          hall_id: Number(document.getElementById('reviewHallSelect').value),
+          rating: Number(document.getElementById('reviewRatingSelect').value),
+          comment: document.getElementById('reviewCommentInput').value.trim()
+        });
+        alert(res.message);
+        if (res.ok) {
+          document.getElementById('editReviewId').value = '0';
+          document.getElementById('reviewCommentInput').value = '';
+          document.getElementById('reviewFormTitle').textContent = 'Оставить отзыв о студии';
+          document.getElementById('cancelEditReviewBtn').classList.add('d-none');
+          loadCabinetData();
+        }
+      });
+
+      document.getElementById('cancelEditReviewBtn').addEventListener('click', () => {
+        document.getElementById('editReviewId').value = '0';
+        document.getElementById('reviewCommentInput').value = '';
+        document.getElementById('reviewFormTitle').textContent = 'Оставить отзыв о студии';
+        document.getElementById('cancelEditReviewBtn').classList.add('d-none');
+      });
+
+      document.getElementById('profileForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const pAlert = document.getElementById('profileAlert');
+        const res = await apiPost('update_profile', {
+          full_name: document.getElementById('profName').value,
+          phone: document.getElementById('profPhone').value,
+          email: document.getElementById('profEmail').value,
+          new_password: document.getElementById('profNewPass').value
+        });
+        pAlert.className = `alert alert-${res.ok ? 'success' : 'danger'}`;
+        pAlert.textContent = res.message;
+        pAlert.classList.remove('d-none');
+        if (res.ok) {
+          document.getElementById('profNewPass').value = '';
+          loadCabinetData();
+        }
+      });
+    });
   </script>
 </body>
 </html>
