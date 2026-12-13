@@ -3,98 +3,470 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Админ-панель — FrameSpace</title>
+  <title>Панель администратора — FrameSpace</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link rel="stylesheet" href="css/style.css">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
-  <header>
-    <a href="index.html" class="brand">Frame<span>Space</span> · Admin</a>
-    <nav id="top-nav"></nav>
+  <header class="site-header">
+    <a href="index.html" class="brand">Frame<span>Space</span> <small class="text-warning fs-6">ADMIN</small></a>
+    <nav class="site-nav" id="mainNav"></nav>
   </header>
 
-  <main class="container">
-    <h1>Панель управления студией</h1>
-    <div class="stats-row" id="stats-row"></div>
-
-    <div class="filters-bar">
-      <select id="filter-status" onchange="renderAdminOrders()">
-        <option value="">Все статусы</option>
-        <option value="Новая">Новая</option>
-        <option value="Съемка назначена">Съемка назначена</option>
-        <option value="Завершено">Завершено</option>
-        <option value="Отменено">Отменено</option>
-      </select>
-      <select id="filter-hall" onchange="renderAdminOrders()">
-        <option value="">Все залы</option>
-        <option value="Зал «Белый куб»">Зал «Белый куб»</option>
-        <option value="Зал «Киберпанк»">Зал «Киберпанк»</option>
-        <option value="Зал «Лофт Арт»">Зал «Лофт Арт»</option>
-      </select>
+  <main class="main-container">
+    <div class="d-flex justify-content-between align-items-center mb-3 flex-wrap gap-2">
+      <h1 class="h3 fw-bold mb-0">Панель управления студией</h1>
+      <!-- Фильтр аналитики по периоду -->
+      <div class="d-flex align-items-center gap-2 flex-wrap">
+        <button type="button" class="btn btn-sm btn-outline-warning" onclick="setQuickPeriod('today')">Сегодня</button>
+        <button type="button" class="btn btn-sm btn-outline-warning" onclick="setQuickPeriod('week')">Неделя</button>
+        <button type="button" class="btn btn-sm btn-outline-warning" onclick="setQuickPeriod('month')">Месяц</button>
+        <input type="date" id="filterFrom" class="form-control form-control-sm" style="width:140px;">
+        <input type="date" id="filterTo" class="form-control form-control-sm" style="width:140px;">
+        <button type="button" class="btn btn-sm btn-warning fw-bold" onclick="loadAdminDashboard()">Применить</button>
+      </div>
     </div>
 
-    <div id="admin-orders"></div>
+    <!-- KPI-карточки -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-lg-3"><div class="stat-card"><h2 id="kpiBookings">0</h2><p>Бронирований за период</p></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><h2 id="kpiRevenue">0 ₽</h2><p>Выручка за период</p></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><h2 id="kpiOccupancy">0%</h2><p>Загруженность залов</p></div></div>
+      <div class="col-6 col-lg-3"><div class="stat-card"><h2 id="kpiPopular" class="fs-5 pt-1">—</h2><p>Топ доп. услуга</p></div></div>
+    </div>
+
+    <!-- Вкладки разделов админки -->
+    <ul class="nav nav-pills mb-4 gap-2" role="tablist">
+      <li class="nav-item"><button class="nav-link active" data-bs-toggle="pill" data-bs-target="#adm-orders" type="button">Заявки</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-analytics" type="button">График выручки</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-halls" type="button">Залы (CMS)</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-services" type="button">Услуги</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-promos" type="button">Промокоды</button></li>
+      <li class="nav-item"><button class="nav-link" data-bs-toggle="pill" data-bs-target="#adm-reviews" type="button">Модерация отзывов</button></li>
+    </ul>
+
+    <div class="tab-content">
+      <!-- 1. Заявки -->
+      <div class="tab-pane fade show active" id="adm-orders">
+        <div class="d-flex gap-2 mb-3 flex-wrap">
+          <select id="orderStatusFilter" class="form-select form-select-sm" style="max-width:200px;" onchange="renderAdminOrders()">
+            <option value="">Все статусы</option>
+            <option value="Новая">Новая</option>
+            <option value="Съемка назначена">Съемка назначена</option>
+            <option value="Завершено">Завершено</option>
+            <option value="Отменено">Отменено</option>
+          </select>
+          <select id="orderHallFilter" class="form-select form-select-sm" style="max-width:220px;" onchange="renderAdminOrders()">
+            <option value="">Все залы</option>
+          </select>
+        </div>
+        <div class="table-responsive fs-card p-2">
+          <table class="table table-dark-custom align-middle mb-0">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Клиент</th>
+                <th>Зал и время</th>
+                <th>Сумма / Оплата</th>
+                <th>Статус заявки</th>
+                <th>Статус оплаты</th>
+              </tr>
+            </thead>
+            <tbody id="adminOrdersBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- 2. График выручки -->
+      <div class="tab-pane fade" id="adm-analytics">
+        <div class="fs-card">
+          <h2 class="h5 fw-bold mb-3">Динамика выручки по датам за выбранный период</h2>
+          <div style="height: 320px;">
+            <canvas id="revenueChartCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. Управление залами (CMS) -->
+      <div class="tab-pane fade" id="adm-halls">
+        <div class="row g-4">
+          <div class="col-lg-5">
+            <div class="fs-card">
+              <h2 class="h5 fw-bold mb-3" id="hallFormHeader">Добавить / редактировать зал</h2>
+              <form id="hallCmsForm" enctype="multipart/form-data">
+                <input type="hidden" name="id" id="hallCmsId" value="0">
+                <div class="mb-2"><label class="form-label">Название зала</label><input type="text" name="title" id="hallCmsTitle" class="form-control" required></div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6"><label class="form-label">Цена/час (₽)</label><input type="number" name="price_per_hour" id="hallCmsPrice" class="form-control" required></div>
+                  <div class="col-6"><label class="form-label">Коэф. выходных</label><input type="number" step="0.05" name="weekend_multiplier" id="hallCmsMult" class="form-control" value="1.15"></div>
+                </div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6"><label class="form-label">Площадь (м²)</label><input type="number" name="area_sqm" id="hallCmsArea" class="form-control" value="55"></div>
+                  <div class="col-6"><label class="form-label">Потолки (м)</label><input type="number" step="0.1" name="ceiling_height" id="hallCmsHeight" class="form-control" value="3.8"></div>
+                </div>
+                <div class="mb-2"><label class="form-label">Описание</label><textarea name="description" id="hallCmsDesc" class="form-control" rows="2" required></textarea></div>
+                <div class="mb-2"><label class="form-label">Базовое оборудование</label><textarea name="base_equipment" id="hallCmsEquip" class="form-control" rows="2"></textarea></div>
+                <div class="mb-2"><label class="form-label">Правила студии</label><textarea name="studio_rules" id="hallCmsRules" class="form-control" rows="2"></textarea></div>
+                <div class="mb-3">
+                  <label class="form-label">Загрузить фото (или указать путь)</label>
+                  <input type="file" name="image_file" class="form-control mb-1" accept="image/*">
+                  <input type="text" name="image_url" id="hallCmsImg" class="form-control form-control-sm" value="images/hall-white.jpg">
+                </div>
+                <div class="d-flex gap-2">
+                  <button type="submit" class="btn-accent flex-fill">Сохранить зал</button>
+                  <button type="button" class="btn-outline-accent" onclick="resetHallForm()">Новый</button>
+                </div>
+              </form>
+            </div>
+          </div>
+          <div class="col-lg-7">
+            <div id="adminHallsList" class="row g-3"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 4. Дополнительные услуги -->
+      <div class="tab-pane fade" id="adm-services">
+        <div class="row g-4">
+          <div class="col-md-5">
+            <div class="fs-card">
+              <h2 class="h5 fw-bold mb-3">Добавить / изменить опцию</h2>
+              <form id="serviceForm">
+                <input type="hidden" id="srvId" value="0">
+                <div class="mb-2"><label class="form-label">Название услуги/оборудования</label><input type="text" id="srvTitle" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Описание</label><input type="text" id="srvDesc" class="form-control"></div>
+                <div class="mb-2"><label class="form-label">Стоимость (₽)</label><input type="number" id="srvPrice" class="form-control" required></div>
+                <div class="form-check mb-3">
+                  <input class="form-check-input" type="checkbox" id="srvHourly">
+                  <label class="form-check-label text-muted" for="srvHourly">Почасовая оплата (умножается на длительность)</label>
+                </div>
+                <button type="submit" class="btn-accent w-100">Сохранить опцию</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-md-7">
+            <div id="adminServicesList" class="d-flex flex-column gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 5. Промокоды -->
+      <div class="tab-pane fade" id="adm-promos">
+        <div class="row g-4">
+          <div class="col-md-5">
+            <div class="fs-card">
+              <h2 class="h5 fw-bold mb-3">Создать промокод</h2>
+              <form id="promoForm">
+                <div class="mb-2"><label class="form-label">Код промокода (латиница)</label><input type="text" id="promoCode" class="form-control text-uppercase" placeholder="SUMMER20" required></div>
+                <div class="row g-2 mb-2">
+                  <div class="col-6">
+                    <label class="form-label">Тип скидки</label>
+                    <select id="promoType" class="form-select">
+                      <option value="percent">Процент (%)</option>
+                      <option value="fixed">Фикс. сумма (₽)</option>
+                    </select>
+                  </div>
+                  <div class="col-6"><label class="form-label">Размер</label><input type="number" id="promoVal" class="form-control" value="15" required></div>
+                </div>
+                <div class="row g-2 mb-3">
+                  <div class="col-6"><label class="form-label">Действует до</label><input type="date" id="promoUntil" class="form-control" required></div>
+                  <div class="col-6"><label class="form-label">Лимит активаций</label><input type="number" id="promoLimit" class="form-control" value="100" required></div>
+                </div>
+                <button type="submit" class="btn-accent w-100">Добавить промокод</button>
+              </form>
+            </div>
+          </div>
+          <div class="col-md-7">
+            <div id="adminPromosList" class="d-flex flex-column gap-2"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 6. Модерация отзывов -->
+      <div class="tab-pane fade" id="adm-reviews">
+        <div id="adminReviewsList" class="row g-3"></div>
+      </div>
+    </div>
   </main>
 
-  <script src="js/db.js"></script>
-  <script src="js/auth.js"></script>
-  <script src="js/common.js"></script>
+  <footer class="site-footer">
+    © FrameSpace Studio, 2026. Административный модуль.
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="js/app.js"></script>
   <script>
-    const current = requireAuth();
-    if (current.role !== 'admin') window.location.href = 'cabinet.html';
+    let adminState = {};
+    let chartInstance = null;
 
-    function renderAdminOrders() {
-      const orders = getOrders();
-      const statusF = document.getElementById('filter-status').value;
-      const hallF = document.getElementById('filter-hall').value;
+    function setQuickPeriod(mode) {
+      const now = new Date();
+      let from = new Date(now);
+      let to = new Date(now);
 
-      const today = new Date().toISOString().slice(0, 10);
-      const total = orders.length;
-      const news = orders.filter(o => o.status === 'Новая').length;
-      const todayCount = orders.filter(o => o.datetime.startsWith(today)).length;
-      const sbpPercent = total ? Math.round((orders.filter(o => o.payment === 'СБП').length / total) * 100) : 0;
+      if (mode === 'week') {
+        from.setDate(now.getDate() - 7);
+      } else if (mode === 'month') {
+        from = new Date(now.getFullYear(), now.getMonth(), 1);
+        to = new Date(now.getFullYear(), now.getMonth() + 1, 0);
+      }
+      document.getElementById('filterFrom').value = from.toISOString().split('T')[0];
+      document.getElementById('filterTo').value = to.toISOString().split('T')[0];
+      loadAdminDashboard();
+    }
 
-      document.getElementById('stats-row').innerHTML = `
-        <div class="stat-card"><h2>${total}</h2><p>Всего заявок</p></div>
-        <div class="stat-card"><h2>${news}</h2><p>Новых</p></div>
-        <div class="stat-card"><h2>${todayCount}</h2><p>Съёмок сегодня</p></div>
-        <div class="stat-card"><h2>${sbpPercent}%</h2><p>Оплачено (СБП)</p></div>
-      `;
-
-      const filtered = orders.filter(o => (!statusF || o.status === statusF) && (!hallF || o.hall === hallF)).reverse();
-      const container = document.getElementById('admin-orders');
-      if (!filtered.length) {
-        container.innerHTML = '<p style="color:var(--text-muted);">Заявок по выбранным фильтрам нет.</p>';
+    async function loadAdminDashboard() {
+      const from = document.getElementById('filterFrom').value;
+      const to = document.getElementById('filterTo').value;
+      const data = await apiGet('admin_dashboard', { date_from: from, date_to: to });
+      if (!data.ok) {
+        alert(data.message || 'Ошибка доступа');
+        window.location.href = 'login.html';
         return;
       }
+      adminState = data;
 
-      container.innerHTML = filtered.map(o => `
-        <div class="order-card">
-          <div>
-            <h3>${o.hall} — ${o.userName}</h3>
-            <p style="color:var(--text-muted);">Тел: ${o.userPhone} · Дата: ${o.datetime.replace('T', ' ')} · Оплата: ${o.payment}</p>
-            <p style="font-size:0.9rem;">Опции: ${o.options.length ? o.options.join(', ') : 'нет'}</p>
-            ${o.review ? `<p style="color:var(--accent); margin-top:4px;">Отзыв (${o.review.rating}/5): ${o.review.comment}</p>` : ''}
-          </div>
-          <div>
-            <select onchange="updateStatus(${o.id}, this.value)">
-              ${['Новая', 'Съемка назначена', 'Завершено', 'Отменено'].map(st => `<option value="${st}" ${o.status === st ? 'selected' : ''}>${st}</option>`).join('')}
+      document.getElementById('kpiBookings').textContent = data.kpi.total_bookings;
+      document.getElementById('kpiRevenue').textContent = formatMoney(data.kpi.revenue);
+      document.getElementById('kpiOccupancy').textContent = data.kpi.occupancy_percent + '%';
+      document.getElementById('kpiPopular').textContent = data.kpi.popular_service;
+
+      const hallFilter = document.getElementById('orderHallFilter');
+      const curHall = hallFilter.value;
+      hallFilter.innerHTML = '<option value="">Все залы</option>' +
+        (data.halls || []).map(h => `<option value="${h.id}">${escapeHtml(h.title)}</option>`).join('');
+      hallFilter.value = curHall;
+
+      renderAdminOrders();
+      renderChart(data.revenue_chart || []);
+      renderAdminHalls(data.halls || []);
+      renderAdminServices(data.services || []);
+      renderAdminPromos(data.promocodes || []);
+      renderAdminReviews(data.reviews || []);
+    }
+
+    function renderAdminOrders() {
+      const stFilter = document.getElementById('orderStatusFilter').value;
+      const hFilter = document.getElementById('orderHallFilter').value;
+      const tbody = document.getElementById('adminOrdersBody');
+
+      const filtered = (adminState.bookings || []).filter(b => {
+        if (stFilter && b.status !== stFilter) return false;
+        if (hFilter && String(b.hall_id) !== String(hFilter)) return false;
+        return true;
+      });
+
+      tbody.innerHTML = filtered.map(b => `
+        <tr>
+          <td>#${b.id}</td>
+          <td><strong>${escapeHtml(b.client_name)}</strong><br><small class="text-muted">${escapeHtml(b.client_phone)}</small></td>
+          <td>${escapeHtml(b.hall_title)}<br><small class="text-warning">${escapeHtml(b.booking_date)} (${b.start_hour}:00–${b.end_hour}:00)</small></td>
+          <td><strong>${formatMoney(b.total_price)}</strong><br><small class="text-muted">${escapeHtml(b.payment_method || 'Очно')}</small></td>
+          <td>
+            <select class="form-select form-select-sm" onchange="updateOrder(${b.id}, this.value, null)">
+              ${['Новая', 'Съемка назначена', 'Завершено', 'Отменено'].map(s => `<option value="${s}" ${b.status === s ? 'selected' : ''}>${s}</option>`).join('')}
             </select>
+          </td>
+          <td>
+            <select class="form-select form-select-sm" onchange="updateOrder(${b.id}, null, this.value)">
+              ${['Ожидает оплаты', 'Оплачено', 'Возврат'].map(p => `<option value="${p}" ${b.payment_status === p ? 'selected' : ''}>${p}</option>`).join('')}
+            </select>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    async function updateOrder(id, status, paymentStatus) {
+      await apiPost('admin_update_booking', { booking_id: id, status, payment_status: paymentStatus });
+      loadAdminDashboard();
+    }
+
+    function renderChart(points) {
+      const ctx = document.getElementById('revenueChartCanvas');
+      if (chartInstance) chartInstance.destroy();
+      chartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: points.map(p => p.label),
+          datasets: [{
+            label: 'Выручка (₽)',
+            data: points.map(p => Number(p.total)),
+            backgroundColor: '#f59e0b',
+            borderRadius: 6
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: { legend: { labels: { color: '#f3f4f6' } } },
+          scales: {
+            x: { ticks: { color: '#9ca3af' }, grid: { color: '#2e3340' } },
+            y: { ticks: { color: '#9ca3af' }, grid: { color: '#2e3340' } }
+          }
+        }
+      });
+    }
+
+    function renderAdminHalls(halls) {
+      document.getElementById('adminHallsList').innerHTML = halls.map(h => `
+        <div class="col-md-6">
+          <div class="fs-card h-100">
+            <img src="${escapeHtml(h.image_url)}" class="w-100 rounded mb-2" style="height:130px; object-fit:cover;">
+            <h3 class="h6 fw-bold mb-1">${escapeHtml(h.title)}</h3>
+            <div class="text-warning small mb-2">${formatMoney(h.price_per_hour)}/ч · Вых. ×${h.weekend_multiplier} · ${h.area_sqm} м²</div>
+            <button class="btn btn-sm btn-outline-warning w-100" onclick='fillHallForm(${JSON.stringify(h)})'>Редактировать зал</button>
           </div>
         </div>
       `).join('');
     }
 
-    function updateStatus(id, newStatus) {
-      const orders = getOrders();
-      const idx = orders.findIndex(o => o.id === id);
-      if (idx !== -1) {
-        orders[idx].status = newStatus;
-        saveOrders(orders);
-        renderAdminOrders();
-      }
+    function fillHallForm(h) {
+      document.getElementById('hallFormHeader').textContent = 'Редактирование: ' + h.title;
+      document.getElementById('hallCmsId').value = h.id;
+      document.getElementById('hallCmsTitle').value = h.title;
+      document.getElementById('hallCmsPrice').value = h.price_per_hour;
+      document.getElementById('hallCmsMult').value = h.weekend_multiplier;
+      document.getElementById('hallCmsArea').value = h.area_sqm;
+      document.getElementById('hallCmsHeight').value = h.ceiling_height;
+      document.getElementById('hallCmsDesc').value = h.description;
+      document.getElementById('hallCmsEquip').value = h.base_equipment;
+      document.getElementById('hallCmsRules').value = h.studio_rules;
+      document.getElementById('hallCmsImg').value = h.image_url;
     }
 
-    renderAdminOrders();
+    function resetHallForm() {
+      document.getElementById('hallFormHeader').textContent = 'Добавить новый зал';
+      document.getElementById('hallCmsForm').reset();
+      document.getElementById('hallCmsId').value = '0';
+    }
+
+    function renderAdminServices(services) {
+      document.getElementById('adminServicesList').innerHTML = services.filter(s => Number(s.is_active) === 1).map(s => `
+        <div class="fs-card py-2 px-3 d-flex justify-content-between align-items-center">
+          <div>
+            <strong>${escapeHtml(s.title)}</strong> — <span class="text-warning">${formatMoney(s.price)}${Number(s.is_hourly) ? '/ч' : ''}</span>
+            <div class="text-muted small">${escapeHtml(s.description)}</div>
+          </div>
+          <div class="d-flex gap-2">
+            <button class="btn btn-sm btn-outline-warning" onclick='editService(${JSON.stringify(s)})'>Изм.</button>
+            <button class="btn btn-sm btn-outline-danger" onclick="deleteService(${s.id})">✕</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function editService(s) {
+      document.getElementById('srvId').value = s.id;
+      document.getElementById('srvTitle').value = s.title;
+      document.getElementById('srvDesc').value = s.description;
+      document.getElementById('srvPrice').value = s.price;
+      document.getElementById('srvHourly').checked = Number(s.is_hourly) === 1;
+    }
+
+    async function deleteService(id) {
+      await apiPost('admin_delete_service', { id });
+      loadAdminDashboard();
+    }
+
+    function renderAdminPromos(promos) {
+      document.getElementById('adminPromosList').innerHTML = promos.map(p => `
+        <div class="fs-card py-2 px-3 d-flex justify-content-between align-items-center">
+          <div>
+            <strong class="text-warning">${escapeHtml(p.code)}</strong> · Скидка: ${p.discount_type === 'percent' ? p.discount_value + '%' : formatMoney(p.discount_value)}
+            <div class="text-muted small">До ${escapeHtml(p.valid_until)} · Использовано: ${p.used_count}/${p.usage_limit}</div>
+          </div>
+          <button class="btn btn-sm ${Number(p.is_active) ? 'btn-success' : 'btn-secondary'}" onclick="togglePromo(${p.id})">
+            ${Number(p.is_active) ? 'Активен' : 'Отключён'}
+          </button>
+        </div>
+      `).join('');
+    }
+
+    async function togglePromo(id) {
+      await apiPost('admin_toggle_promo', { id });
+      loadAdminDashboard();
+    }
+
+    function renderAdminReviews(reviews) {
+      document.getElementById('adminReviewsList').innerHTML = reviews.map(r => `
+        <div class="col-md-6">
+          <div class="fs-card h-100">
+            <div class="d-flex justify-content-between mb-1">
+              <strong>${escapeHtml(r.author_name)} (${escapeHtml(r.hall_title)})</strong>
+              <span class="stars">${'★'.repeat(Number(r.rating))}</span>
+            </div>
+            <p class="text-muted small mb-2">${escapeHtml(r.comment)}</p>
+            <div class="d-flex gap-2">
+              <button class="btn btn-sm ${Number(r.is_approved) ? 'btn-outline-secondary' : 'btn-success'}" onclick="moderateReview(${r.id}, ${Number(r.is_approved) ? 0 : 1})">
+                ${Number(r.is_approved) ? 'Скрыть с главной' : 'Одобрить и опубликовать'}
+              </button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function moderateReview(id, approve) {
+      await apiPost('admin_moderate_review', { id, is_approved: approve });
+      loadAdminDashboard();
+    }
+
+    document.addEventListener('DOMContentLoaded', async () => {
+      const user = await renderHeader('admin');
+      if (!user || user.role !== 'admin') {
+        window.location.href = 'login.html';
+        return;
+      }
+
+      document.getElementById('promoUntil').value = new Date(Date.now() + 30 * 86400000).toISOString().split('T')[0];
+      setQuickPeriod('month');
+
+      document.getElementById('hallCmsForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const formData = new FormData(e.target);
+        const res = await fetch(`${API_URL}?action=admin_save_hall`, { method: 'POST', body: formData, credentials: 'same-origin' });
+        const json = await res.json();
+        alert(json.message);
+        if (json.ok) {
+          resetHallForm();
+          loadAdminDashboard();
+        }
+      });
+
+      document.getElementById('serviceForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await apiPost('admin_save_service', {
+          id: Number(document.getElementById('srvId').value),
+          title: document.getElementById('srvTitle').value,
+          description: document.getElementById('srvDesc').value,
+          price: Number(document.getElementById('srvPrice').value),
+          is_hourly: document.getElementById('srvHourly').checked
+        });
+        alert(res.message);
+        if (res.ok) {
+          document.getElementById('srvId').value = '0';
+          e.target.reset();
+          loadAdminDashboard();
+        }
+      });
+
+      document.getElementById('promoForm').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const res = await apiPost('admin_save_promo', {
+          code: document.getElementById('promoCode').value,
+          discount_type: document.getElementById('promoType').value,
+          discount_value: Number(document.getElementById('promoVal').value),
+          valid_until: document.getElementById('promoUntil').value,
+          usage_limit: Number(document.getElementById('promoLimit').value)
+        });
+        alert(res.message);
+        if (res.ok) {
+          e.target.reset();
+          loadAdminDashboard();
+        }
+      });
+    });
   </script>
 </body>
 </html>
